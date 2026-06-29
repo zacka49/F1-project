@@ -1,0 +1,7 @@
+mode: demo
+random_seed: 7
+data_dir: data
+artifact_dir: artifacts
+sequence_length: 8
+forecast_horizon: 3
+
