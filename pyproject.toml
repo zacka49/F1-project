@@ -48,6 +48,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = ["error::FutureWarning:f1_strategy"]
 markers = [
   "keras: requires Keras",
   "pytorch: requires PyTorch",
@@ -66,4 +67,3 @@ select = ["E", "F", "I", "B", "UP"]
 python_version = "3.12"
 strict = true
 packages = ["f1_strategy"]
-
