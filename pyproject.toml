@@ -48,7 +48,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-filterwarnings = ["error::FutureWarning:f1_strategy"]
+filterwarnings = [
+  "error::FutureWarning:f1_strategy",
+  "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",
+]
 markers = [
   "keras: requires Keras",
   "pytorch: requires PyTorch",

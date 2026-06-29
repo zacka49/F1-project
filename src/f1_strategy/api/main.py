@@ -1,0 +1,88 @@
+"""FastAPI application factory and demo service."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+
+from fastapi import FastAPI, HTTPException
+
+from f1_strategy.api.dependencies import LapRepository
+from f1_strategy.api.schemas import PredictionRequest, ScenarioApiRequest
+from f1_strategy.models.registry import ModelRegistry, ModelUnavailableError
+from f1_strategy.scenarios.engine import compare_scenarios
+from f1_strategy.scenarios.schemas import ScenarioRequest
+
+
+def create_app(
+    repository: LapRepository | None = None, registry: ModelRegistry | None = None
+) -> FastAPI:
+    repo = repository or LapRepository.demo()
+    models = registry or ModelRegistry.with_demo()
+    app = FastAPI(title="F1 Race Strategy Intelligence API", version="0.1.0")
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "mode": "demo", "version": "0.1.0"}
+
+    @app.get("/models")
+    def list_models() -> list[dict[str, object]]:
+        return [asdict(entry) for entry in models.entries()]
+
+    @app.get("/races")
+    def list_races() -> list[dict[str, object]]:
+        return repo.races()
+
+    @app.get("/races/{race_id}/drivers")
+    def list_drivers(race_id: str) -> list[dict[str, object]]:
+        try:
+            return repo.drivers(race_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/races/{race_id}/drivers/{driver}/laps")
+    def list_laps(race_id: str, driver: str) -> list[dict[str, object]]:
+        try:
+            return repo.laps(race_id, driver)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/predict")
+    def predict(request: PredictionRequest) -> dict[str, object]:
+        try:
+            model = models.get(request.model_name)
+            state = repo.state(request.race_id, request.driver, request.decision_lap)
+        except ModelUnavailableError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return asdict(model.predict_state(state))
+
+    @app.post("/scenarios/compare")
+    def scenarios(request: ScenarioApiRequest) -> dict[str, object]:
+        try:
+            model = models.get(request.model_name)
+            state = repo.state(request.race_id, request.driver, request.decision_lap)
+            comparison = compare_scenarios(
+                state=state,
+                request=ScenarioRequest(
+                    candidate_pit_laps=tuple(request.candidate_pit_laps),
+                    next_compound=request.next_compound,
+                    pit_loss_seconds=request.pit_loss_seconds,
+                    horizon=request.horizon,
+                    cold_tyre_penalty_seconds=request.cold_tyre_penalty_seconds,
+                ),
+                predictor=model,
+            )
+        except ModelUnavailableError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return asdict(comparison)
+
+    return app
+
+
+app = create_app()
+

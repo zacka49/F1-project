@@ -1,0 +1,2 @@
+"""Streamlit customer application."""
+
