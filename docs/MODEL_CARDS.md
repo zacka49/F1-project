@@ -48,13 +48,12 @@ The customer scenario page uses an explicit compound-specific degradation curve 
 
 | Model | Pace MAE | Pit Brier | Mean uncertainty | Artifact | Latency/sample |
 |---|---:|---:|---:|---:|---:|
-| Keras LSTM | 1.2659 | 0.2279 | 0.9791 | 103,099 B | 3.5893 ms |
-| PyTorch Transformer | 1.3351 | 0.3764 | 2.0703 | 16,317 B | 0.8473 ms |
-| TensorFlow TCN | 1.2659 | 0.2435 | 0.9718 | 7,665 B | 0.4570 ms |
+| Keras LSTM | 1.2438 | 0.2101 | 1.0813 | 103,099 B | 3.4760 ms |
+| PyTorch Transformer | 1.2934 | 0.2740 | 2.1412 | 16,317 B | 0.0140 ms |
+| TensorFlow TCN | 1.2557 | 0.2374 | 1.0223 | 7,665 B | 0.5047 ms |
 
 These are measurements on the same fictional rows used for fitting after one epoch. Latency is hardware/run dependent. The table verifies that training, prediction, persistence, uncertainty, and reporting execute; it must not be used to claim real-race superiority.
 
 ## Required next research step
 
 Build a multi-season feature bundle, train on complete 2022–2023 races, select settings on 2024, and evaluate once on untouched 2025 races. Report MAE/RMSE, log loss, Brier score, calibration plots, circuit/compound/tyre-age slices, latency, and sensitivity to pit-loss assumptions.
-

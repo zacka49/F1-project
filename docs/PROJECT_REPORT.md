@@ -148,9 +148,9 @@ The observed figures were:
 
 | Model | Pace MAE | Pace RMSE | Pit Brier | Artifact bytes | Latency/sample |
 |---|---:|---:|---:|---:|---:|
-| Keras LSTM | 1.2659 | 3.6091 | 0.2279 | 103,099 | 3.5893 ms |
-| PyTorch Transformer | 1.3351 | 3.4305 | 0.3764 | 16,317 | 0.8473 ms |
-| TensorFlow TCN | 1.2659 | 3.5864 | 0.2435 | 7,665 | 0.4570 ms |
+| Keras LSTM | 1.2438 | 3.5987 | 0.2101 | 103,099 | 3.4760 ms |
+| PyTorch Transformer | 1.2934 | 3.4000 | 0.2740 | 16,317 | 0.0140 ms |
+| TensorFlow TCN | 1.2557 | 3.5814 | 0.2374 | 7,665 | 0.5047 ms |
 
 These figures do **not** establish TensorFlow as fastest or Keras as more accurate in general. The architectures differ, the dataset is tiny and fictional, the rows were used for fitting, and timings depend on warm-up and hardware. Their value is operational: they confirm that all three pipelines actually execute.
 
