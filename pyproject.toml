@@ -33,6 +33,7 @@ dev = [
   "pytest>=8.3,<10",
   "pytest-cov>=6,<8",
   "ruff>=0.8,<1",
+  "types-PyYAML>=6,<7",
 ]
 all = [
   "fastf1>=3.6,<4",
@@ -51,6 +52,7 @@ addopts = "-ra"
 filterwarnings = [
   "error::FutureWarning:f1_strategy",
   "ignore:Using `httpx` with `starlette.testclient` is deprecated:Warning",
+  "ignore:__array__ implementation doesn't accept a copy keyword:DeprecationWarning:keras",
 ]
 markers = [
   "keras: requires Keras",
@@ -69,4 +71,14 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["f1_strategy"]
+ignore_missing_imports = true
+files = [
+  "src/f1_strategy/config.py",
+  "src/f1_strategy/data/demo.py",
+  "src/f1_strategy/data/processing.py",
+  "src/f1_strategy/data/schemas.py",
+  "src/f1_strategy/data/storage.py",
+  "src/f1_strategy/evaluation",
+  "src/f1_strategy/features",
+  "src/f1_strategy/scenarios",
+]

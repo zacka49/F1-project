@@ -34,7 +34,10 @@ def prepare_lap_data(frame: pd.DataFrame, *, output_dir: Path) -> PreparationOut
         target_rows=int(featured["next_lap_pace_delta_seconds"].notna().sum()),
     )
     report = {
-        **{key: str(value) if isinstance(value, Path) else value for key, value in asdict(output).items()},
+        **{
+            key: str(value) if isinstance(value, Path) else value
+            for key, value in asdict(output).items()
+        },
         "invalid_laps": int((~frame["valid_lap"]).sum()),
         "pit_in_laps": int(frame["pit_in"].sum()),
         "pit_out_laps": int(frame["pit_out"].sum()),
@@ -42,4 +45,3 @@ def prepare_lap_data(frame: pd.DataFrame, *, output_dir: Path) -> PreparationOut
     }
     quality_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return output
-

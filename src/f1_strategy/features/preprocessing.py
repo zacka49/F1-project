@@ -22,11 +22,9 @@ class FeaturePreprocessor:
         *,
         numeric_columns: tuple[str, ...],
         categorical_columns: tuple[str, ...],
-    ) -> "FeaturePreprocessor":
+    ) -> FeaturePreprocessor:
         means = {column: float(frame[column].mean()) for column in numeric_columns}
-        scales = {
-            column: float(frame[column].std(ddof=0)) or 1.0 for column in numeric_columns
-        }
+        scales = {column: float(frame[column].std(ddof=0)) or 1.0 for column in numeric_columns}
         vocabularies = {
             column: {
                 value: index
@@ -49,4 +47,3 @@ class FeaturePreprocessor:
                 transformed[column].astype(str).map(self.vocabularies[column]).fillna(0).astype(int)
             )
         return transformed
-

@@ -23,4 +23,3 @@ def test_demo_bundle_is_reproducible(tmp_path: Path) -> None:
 
     assert first.csv_sha256 == second.csv_sha256
     assert first.row_count == second.row_count
-

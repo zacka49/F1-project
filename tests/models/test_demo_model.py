@@ -23,4 +23,3 @@ def test_registry_does_not_silently_fallback_for_unknown_model() -> None:
     registry = ModelRegistry.with_demo()
     with pytest.raises(ModelUnavailableError, match="unknown"):
         registry.get("unknown")
-

@@ -50,3 +50,18 @@ def test_api_rejects_unknown_model() -> None:
     assert response.status_code == 503
     assert "missing" in response.json()["detail"]
 
+
+def test_api_exposes_labelled_framework_evidence() -> None:
+    from f1_strategy.api.main import create_app
+
+    response = TestClient(create_app()).get("/models/evidence")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["evaluation_scope"] == "synthetic_demo_training_smoke"
+    assert body["architectures_differ"] is True
+    assert {row["model_name"] for row in body["models"]} == {
+        "keras-lstm",
+        "pytorch-transformer",
+        "tensorflow-tcn",
+    }

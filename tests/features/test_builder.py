@@ -8,12 +8,11 @@ def test_next_lap_target_uses_immediate_next_valid_racing_lap() -> None:
 
     featured = build_lap_features(generate_demo_laps(seed=7))
     driver = featured["driver"].iloc[0]
-    current = featured.query("driver == @driver and lap_number == 10").iloc[0]
-    following = featured.query("driver == @driver and lap_number == 11").iloc[0]
+    driver_rows = featured.loc[featured["driver"].eq(driver)]
+    current = driver_rows.loc[driver_rows["lap_number"].eq(10)].iloc[0]
+    following = driver_rows.loc[driver_rows["lap_number"].eq(11)].iloc[0]
 
-    assert current["next_lap_pace_delta_seconds"] == pytest.approx(
-        following["pace_delta_seconds"]
-    )
+    assert current["next_lap_pace_delta_seconds"] == pytest.approx(following["pace_delta_seconds"])
 
 
 def test_future_lap_mutation_does_not_change_current_features() -> None:
@@ -38,12 +37,10 @@ def test_pit_target_looks_forward_three_laps() -> None:
 
     featured = build_lap_features(generate_demo_laps(seed=7))
     driver = featured["driver"].iloc[0]
-    pit_lap = int(featured.query("driver == @driver and pit_in")["lap_number"].iloc[0])
+    driver_rows = featured.loc[featured["driver"].eq(driver)]
+    pit_lap = int(driver_rows.loc[driver_rows["pit_in"], "lap_number"].iloc[0])
 
-    assert featured.query("driver == @driver and lap_number == @pit_lap - 3")[
-        "pit_within_3_laps"
-    ].iloc[0]
-    assert not featured.query("driver == @driver and lap_number == @pit_lap - 4")[
-        "pit_within_3_laps"
-    ].iloc[0]
-
+    three_before = driver_rows.loc[driver_rows["lap_number"].eq(pit_lap - 3)].iloc[0]
+    four_before = driver_rows.loc[driver_rows["lap_number"].eq(pit_lap - 4)].iloc[0]
+    assert three_before["pit_within_3_laps"]
+    assert not four_before["pit_within_3_laps"]

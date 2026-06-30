@@ -31,4 +31,3 @@ class DemoPredictor:
             model_name=self.model_name,
             model_version=self.model_version,
         )
-

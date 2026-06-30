@@ -103,4 +103,3 @@ def write_demo_bundle(directory: Path, seed: int = 7) -> DemoBundleMetadata:
         json.dumps(asdict(metadata), indent=2) + "\n", encoding="utf-8"
     )
     return metadata
-

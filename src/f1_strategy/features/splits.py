@@ -38,4 +38,3 @@ def chronological_race_split(
     payload = {"train": train, "validation": validation, "test": test}
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return SplitManifest(train, validation, test, digest)
-

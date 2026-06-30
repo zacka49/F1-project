@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
@@ -27,6 +29,18 @@ def create_app(
     @app.get("/models")
     def list_models() -> list[dict[str, object]]:
         return [asdict(entry) for entry in models.entries()]
+
+    @app.get("/models/evidence")
+    def model_evidence() -> dict[str, object]:
+        report_path = (
+            Path(__file__).resolve().parents[3] / "data" / "demo" / "framework_comparison.json"
+        )
+        if not report_path.exists():
+            raise HTTPException(
+                status_code=503,
+                detail="Framework evidence has not been generated. Run scripts/evaluate_models.py.",
+            )
+        return json.loads(report_path.read_text(encoding="utf-8"))
 
     @app.get("/races")
     def list_races() -> list[dict[str, object]]:
@@ -85,4 +99,3 @@ def create_app(
 
 
 app = create_app()
-

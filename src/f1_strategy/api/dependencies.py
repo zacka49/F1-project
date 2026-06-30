@@ -18,12 +18,14 @@ class LapRepository:
         self.frame = frame.copy()
 
     @classmethod
-    def demo(cls) -> "LapRepository":
+    def demo(cls) -> LapRepository:
         project_root = Path(__file__).resolve().parents[3]
         path = project_root / "data" / "demo" / "race_laps.csv"
         frame = pd.read_csv(path) if path.exists() else generate_demo_laps(seed=7)
         for column in ("rainfall", "pit_in", "pit_out", "valid_lap"):
-            frame[column] = frame[column].astype(str).str.lower().map({"true": True, "false": False})
+            frame[column] = (
+                frame[column].astype(str).str.lower().map({"true": True, "false": False})
+            )
         return cls(frame)
 
     def races(self) -> list[dict[str, object]]:
@@ -31,7 +33,9 @@ class LapRepository:
         return json.loads(rows.to_json(orient="records"))
 
     def drivers(self, race_id: str) -> list[dict[str, object]]:
-        rows = self.frame.loc[self.frame["race_id"].eq(race_id), ["driver", "team"]].drop_duplicates()
+        rows = self.frame.loc[
+            self.frame["race_id"].eq(race_id), ["driver", "team"]
+        ].drop_duplicates()
         if rows.empty:
             raise KeyError(f"unknown race: {race_id}")
         return json.loads(rows.to_json(orient="records"))
@@ -54,7 +58,11 @@ class LapRepository:
             raise KeyError(f"unknown decision state: {race_id}/{driver}/lap {decision_lap}")
         row = rows.iloc[-1]
         clean = rows.loc[rows["valid_lap"] & ~rows["pit_in"] & ~rows["pit_out"]]
-        baseline = float(clean["lap_time_seconds"].median()) if not clean.empty else float(row["lap_time_seconds"])
+        baseline = (
+            float(clean["lap_time_seconds"].median())
+            if not clean.empty
+            else float(row["lap_time_seconds"])
+        )
         return RaceState(
             lap_number=decision_lap,
             compound=str(row["compound"]),
@@ -62,4 +70,3 @@ class LapRepository:
             position=int(row["position"]),
             pace_baseline_seconds=baseline,
         )
-

@@ -29,7 +29,13 @@ class FastF1Adapter:
         results = pd.DataFrame(getattr(session, "results", pd.DataFrame()))
         grid_map: dict[str, float] = {}
         if {"Abbreviation", "GridPosition"}.issubset(results.columns):
-            grid_map = dict(zip(results["Abbreviation"].astype(str), results["GridPosition"].astype(float)))
+            grid_map = dict(
+                zip(
+                    results["Abbreviation"].astype(str),
+                    results["GridPosition"].astype(float),
+                    strict=True,
+                )
+            )
 
         def weather_value(column: str, default: float) -> float:
             if column not in weather or weather[column].dropna().empty:
@@ -45,24 +51,32 @@ class FastF1Adapter:
                 "circuit": circuit,
                 "total_laps": total_laps,
                 "driver": laps["Driver"].astype(str),
-                "team": laps.get("Team", pd.Series("Unknown", index=laps.index)).fillna("Unknown").astype(str),
+                "team": laps.get("Team", pd.Series("Unknown", index=laps.index))
+                .fillna("Unknown")
+                .astype(str),
                 "grid_position": laps["Driver"].astype(str).map(grid_map).fillna(0).astype(int),
                 "position": pd.to_numeric(laps["Position"], errors="coerce").fillna(0).astype(int),
                 "lap_number": pd.to_numeric(laps["LapNumber"], errors="coerce").astype(int),
                 "stint": pd.to_numeric(laps["Stint"], errors="coerce").fillna(1).astype(int),
                 "compound": laps["Compound"].fillna("UNKNOWN").astype(str).str.upper(),
-                "tyre_age": (pd.to_numeric(laps["TyreLife"], errors="coerce").fillna(1) - 1).clip(lower=0).astype(int),
+                "tyre_age": (pd.to_numeric(laps["TyreLife"], errors="coerce").fillna(1) - 1)
+                .clip(lower=0)
+                .astype(int),
                 "lap_time_seconds": laps["LapTime"].dt.total_seconds().astype(float),
                 "gap_ahead_seconds": 0.0,
                 "gap_behind_seconds": 0.0,
                 "air_temp_c": weather_value("AirTemp", 20.0),
                 "track_temp_c": weather_value("TrackTemp", 30.0),
                 "humidity_pct": weather_value("Humidity", 50.0),
-                "rainfall": bool(weather.get("Rainfall", pd.Series([False])).fillna(False).astype(bool).any()),
+                "rainfall": bool(
+                    weather.get("Rainfall", pd.Series([False])).fillna(False).astype(bool).any()
+                ),
                 "track_status": laps["TrackStatus"].astype(str).map(TRACK_STATUS).fillna("UNKNOWN"),
                 "pit_in": laps["PitInTime"].notna(),
                 "pit_out": laps["PitOutTime"].notna(),
-                "valid_lap": laps.get("IsAccurate", pd.Series(True, index=laps.index)).fillna(False).astype(bool),
+                "valid_lap": laps.get("IsAccurate", pd.Series(True, index=laps.index))
+                .fillna(False)
+                .astype(bool),
                 "data_source": "fastf1",
             }
         ).reset_index(drop=True)
@@ -71,7 +85,9 @@ class FastF1Adapter:
 
 
 def _slug(value: str) -> str:
-    return "-".join("".join(character.lower() if character.isalnum() else " " for character in value).split())
+    return "-".join(
+        "".join(character.lower() if character.isalnum() else " " for character in value).split()
+    )
 
 
 def load_fastf1_race(

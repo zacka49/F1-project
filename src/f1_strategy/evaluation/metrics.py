@@ -16,9 +16,16 @@ class EvaluationReport:
 
 
 def evaluate_predictions(
-    *, pace_true: np.ndarray, pace_mean: np.ndarray, pit_true: np.ndarray, pit_probability: np.ndarray
+    *,
+    pace_true: np.ndarray,
+    pace_mean: np.ndarray,
+    pit_true: np.ndarray,
+    pit_probability: np.ndarray,
 ) -> EvaluationReport:
-    arrays = [np.asarray(value, dtype=float) for value in (pace_true, pace_mean, pit_true, pit_probability)]
+    arrays = [
+        np.asarray(value, dtype=float)
+        for value in (pace_true, pace_mean, pit_true, pit_probability)
+    ]
     if len({array.shape for array in arrays}) != 1:
         raise ValueError("all prediction arrays must share a shape")
     if not all(np.isfinite(array).all() for array in arrays):
@@ -32,4 +39,3 @@ def evaluate_predictions(
         pit_brier=float(np.mean((arrays[3] - arrays[2]) ** 2)),
         pit_log_loss=float(log_loss),
     )
-

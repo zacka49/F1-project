@@ -16,4 +16,3 @@ def test_regression_and_probability_metrics_match_known_values() -> None:
     assert report.pace_rmse == pytest.approx(0.5)
     assert report.pit_brier == pytest.approx(0.0625)
     assert report.pit_log_loss > 0
-

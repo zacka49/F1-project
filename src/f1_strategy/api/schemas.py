@@ -18,4 +18,3 @@ class ScenarioApiRequest(PredictionRequest):
     pit_loss_seconds: float = Field(ge=5, le=60)
     horizon: int = Field(ge=1, le=10)
     cold_tyre_penalty_seconds: float = Field(default=0.8, ge=0, le=5)
-

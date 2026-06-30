@@ -67,4 +67,3 @@ class ScenarioComparison:
             if scenario.pit_lap == pit_lap:
                 return scenario
         raise KeyError(f"pit lap not found: {pit_lap}")
-

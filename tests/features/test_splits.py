@@ -33,10 +33,7 @@ def test_preprocessor_maps_unseen_compound_to_unknown() -> None:
     preprocessor = FeaturePreprocessor.fit(
         train, numeric_columns=("tyre_age",), categorical_columns=("compound",)
     )
-    transformed = preprocessor.transform(
-        pd.DataFrame({"tyre_age": [5.0], "compound": ["WET"]})
-    )
+    transformed = preprocessor.transform(pd.DataFrame({"tyre_age": [5.0], "compound": ["WET"]}))
 
     assert transformed["compound_code"].iloc[0] == 0
     assert transformed["tyre_age_scaled"].iloc[0] == 0.0
-

@@ -49,7 +49,9 @@ def compare_scenarios(
                     pit_probability=prediction.pit_probability,
                 )
             )
-            working = replace(working, lap_number=working.lap_number + 1, tyre_age=working.tyre_age + 1)
+            working = replace(
+                working, lap_number=working.lap_number + 1, tyre_age=working.tyre_age + 1
+            )
         unranked.append(
             ScenarioResult(
                 pit_lap=pit_lap,
@@ -72,6 +74,7 @@ def compare_scenarios(
             "next_compound": request.next_compound.upper(),
         },
         warnings=(
-            "Historical decision-support estimate; safety cars and rival reactions are not forecast.",
+            "Historical decision-support estimate; safety cars and rival reactions "
+            "are not forecast.",
         ),
     )

@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+
 def test_load_demo_config_resolves_paths_from_project_root(tmp_path: Path) -> None:
     from f1_strategy.config import ProjectConfig, load_config
 

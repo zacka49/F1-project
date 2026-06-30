@@ -50,7 +50,7 @@ def build_sequences(featured: pd.DataFrame, sequence_length: int = 8) -> Sequenc
         group = group.sort_values("lap_number").reset_index(drop=True)
         values = group.loc[:, SEQUENCE_FEATURES].to_numpy(dtype=np.float32)
         laps = group["lap_number"].to_numpy(dtype=np.int32)
-        for index, row in group.iterrows():
+        for index, (_, row) in enumerate(group.iterrows()):
             start = max(0, index - sequence_length + 1)
             observed = values[start : index + 1]
             observed_laps = laps[start : index + 1]
@@ -71,4 +71,3 @@ def build_sequences(featured: pd.DataFrame, sequence_length: int = 8) -> Sequenc
                 )
             )
     return SequenceBundle(tuple(samples))
-

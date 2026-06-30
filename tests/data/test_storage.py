@@ -13,4 +13,3 @@ def test_parquet_store_round_trips_and_keeps_metadata(tmp_path: Path) -> None:
     pd.testing.assert_frame_equal(store.read("example"), frame)
     assert store.read_metadata("example")["source"] == "test"
     assert path.name == "example.parquet"
-

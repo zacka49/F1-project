@@ -27,7 +27,7 @@ class ModelRegistry:
         self._entries: dict[str, ModelEntry] = {}
 
     @classmethod
-    def with_demo(cls) -> "ModelRegistry":
+    def with_demo(cls) -> ModelRegistry:
         registry = cls()
         registry.register(DemoPredictor(), framework="numpy")
         for name, framework in (
@@ -55,4 +55,3 @@ class ModelRegistry:
 
     def entries(self) -> tuple[ModelEntry, ...]:
         return tuple(self._entries[name] for name in sorted(self._entries))
-

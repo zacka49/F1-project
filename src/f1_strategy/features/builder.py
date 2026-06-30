@@ -33,7 +33,10 @@ MODEL_FEATURE_COLUMNS = [
 def _feature_group(group: pd.DataFrame) -> pd.DataFrame:
     group = group.sort_values("lap_number").copy()
     valid_pace = group["lap_time_seconds"].where(
-        group["valid_lap"] & ~group["pit_in"] & ~group["pit_out"] & group["track_status"].eq("GREEN")
+        group["valid_lap"]
+        & ~group["pit_in"]
+        & ~group["pit_out"]
+        & group["track_status"].eq("GREEN")
     )
     past_reference = valid_pace.expanding(min_periods=1).median().shift(1)
     group["reference_pace_seconds"] = past_reference.fillna(group["lap_time_seconds"])
@@ -58,9 +61,13 @@ def build_lap_features(frame: pd.DataFrame) -> pd.DataFrame:
     result = pd.concat(groups, ignore_index=True)
     result["lap_fraction"] = result["lap_number"] / result["total_laps"]
     result["compound_code"] = result["compound"].map(COMPOUND_CODES).fillna(0).astype(float)
-    result["track_status_code"] = result["track_status"].map(TRACK_STATUS_CODES).fillna(0).astype(float)
+    result["track_status_code"] = (
+        result["track_status"].map(TRACK_STATUS_CODES).fillna(0).astype(float)
+    )
     result["rainfall_float"] = result["rainfall"].astype(float)
-    result[["gap_ahead_seconds", "gap_behind_seconds"]] = result[
-        ["gap_ahead_seconds", "gap_behind_seconds"]
-    ].replace([np.inf, -np.inf], np.nan).fillna(0.0)
+    result[["gap_ahead_seconds", "gap_behind_seconds"]] = (
+        result[["gap_ahead_seconds", "gap_behind_seconds"]]
+        .replace([np.inf, -np.inf], np.nan)
+        .fillna(0.0)
+    )
     return result.sort_values(["race_id", "driver", "lap_number"]).reset_index(drop=True)

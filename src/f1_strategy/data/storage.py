@@ -6,7 +6,7 @@ import json
 import os
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -17,7 +17,7 @@ class ParquetStore:
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _path(self, key: str) -> Path:
-        if not key or any(character in key for character in "\\/:*?\"<>|"):
+        if not key or any(character in key for character in '\\/:*?"<>|'):
             raise ValueError("cache key must be a safe filename")
         return self.root / f"{key}.parquet"
 
@@ -42,8 +42,10 @@ class ParquetStore:
         return pd.read_parquet(self._path(key))
 
     def read_metadata(self, key: str) -> dict[str, Any]:
-        return json.loads(self._path(key).with_suffix(".json").read_text(encoding="utf-8"))
+        payload = json.loads(self._path(key).with_suffix(".json").read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("metadata sidecar must contain a JSON object")
+        return cast(dict[str, Any], payload)
 
     def exists(self, key: str) -> bool:
         return self._path(key).exists()
-

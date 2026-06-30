@@ -29,4 +29,3 @@ def test_early_sequence_is_left_padded_and_masked() -> None:
     )
 
     assert sample.mask.tolist() == [False, False, False, False, False, True, True, True]
-

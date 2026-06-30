@@ -19,4 +19,3 @@ class StatePredictor(Protocol):
     model_name: str
 
     def predict_state(self, state: object) -> Prediction: ...
-

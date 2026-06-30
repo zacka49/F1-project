@@ -66,4 +66,3 @@ def validate_lap_frame(frame: pd.DataFrame) -> None:
         raise LapSchemaError("required numeric fields must be finite")
     if frame[["race_id", "driver", "compound", "data_source"]].isna().any().any():
         raise LapSchemaError("required identifiers cannot be missing")
-

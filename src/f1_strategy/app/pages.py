@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -44,13 +42,17 @@ def race_strategy_explorer(client: StrategyApiClient) -> None:
     decision_lap = st.slider("Decision lap", 5, max_lap - 5, min(20, max_lap - 5))
     available = [row for row in models if row["available"]]
     model_name = st.selectbox(
-        "Forecast model", [row["name"] for row in available], help="Trained models appear here automatically."
+        "Forecast model",
+        [row["name"] for row in available],
+        help="Trained models appear here automatically.",
     )
     col1, col2, col3 = st.columns(3)
     with col1:
         horizon = st.slider("Forecast horizon", 3, 10, 5)
     with col2:
-        next_compound = st.selectbox("Next compound", ["HARD", "MEDIUM", "SOFT", "INTERMEDIATE", "WET"])
+        next_compound = st.selectbox(
+            "Next compound", ["HARD", "MEDIUM", "SOFT", "INTERMEDIATE", "WET"]
+        )
     with col3:
         pit_loss = st.number_input("Pit-lane loss (seconds)", 5.0, 60.0, 21.0, 0.5)
     options = list(range(decision_lap, min(max_lap, decision_lap + horizon - 1) + 1))
@@ -135,32 +137,61 @@ def stint_and_pace(client: StrategyApiClient) -> None:
 def model_comparison(client: StrategyApiClient) -> None:
     st.title("Model Comparison")
     st.write(
-        "All framework models use the same feature and split contracts. Architectures differ, so this page "
-        "compares practical evidence rather than claiming framework choice alone causes performance."
+        "All framework models use the same feature and split contracts. Architectures differ, "
+        "so this page compares practical evidence rather than claiming framework choice alone "
+        "causes performance."
     )
     try:
         models = pd.DataFrame(client.models())
+        evidence = client.model_evidence()
     except (BackendUnavailable, ApiResponseError) as exc:
         _api_error(exc)
         return
     st.dataframe(models, hide_index=True, use_container_width=True)
-    st.info("Run the training scripts to replace unavailable entries with evaluated model artifacts.")
+    st.subheader("Measured framework smoke evidence")
+    st.warning(
+        "These measurements come from one training epoch on the fictional demo race and the "
+        "same rows used for fitting. They verify execution paths; they do not measure "
+        "generalisation."
+    )
+    evidence_frame = pd.DataFrame(evidence["models"])
+    st.dataframe(
+        evidence_frame[
+            [
+                "model_name",
+                "framework",
+                "pace_mae",
+                "pit_brier",
+                "mean_predicted_uncertainty",
+                "artifact_bytes",
+                "latency_ms",
+            ]
+        ],
+        hide_index=True,
+        use_container_width=True,
+    )
+    st.caption(
+        "The architectures differ, so these figures cannot isolate framework choice as the "
+        "cause of a result."
+    )
 
 
 def data_and_method() -> None:
     st.title("Data & Method")
     st.markdown(
         """
-        **Data:** FastF1 race timing, tyre, weather, and track-status records; the packaged default is a
-        deterministic fictional race so the app works offline.
+        **Data:** FastF1 race timing, tyre, weather, and track-status records; the packaged
+        default is a deterministic fictional race so the app works offline.
 
-        **Targets:** next valid racing-lap pace delta and observed pit-stop probability within three laps.
+        **Targets:** next valid racing-lap pace delta and observed pit-stop probability within
+        three laps.
 
-        **Validation:** complete races are split chronologically. Rolling features are shifted so future laps
-        cannot leak into a decision point. Pit in/out laps and red-flag periods are excluded from pace targets.
+        **Validation:** complete races are split chronologically. Rolling features are shifted
+        so future laps cannot leak into a decision point. Pit in/out laps and red-flag periods
+        are excluded from pace targets.
 
-        **Limitations:** rival reactions, detailed traffic, safety-car occurrence, car damage, fuel load, and
-        private team telemetry are not modelled. Scenario rankings are conditional estimates, not optimal strategy.
+        **Limitations:** rival reactions, detailed traffic, safety-car occurrence, car damage,
+        fuel load, and private team telemetry are not modelled. Scenario rankings are
+        conditional estimates, not optimal strategy.
         """
     )
-

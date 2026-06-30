@@ -7,7 +7,12 @@ import os
 import streamlit as st
 
 from f1_strategy.app.client import StrategyApiClient
-from f1_strategy.app.pages import data_and_method, model_comparison, race_strategy_explorer, stint_and_pace
+from f1_strategy.app.pages import (
+    data_and_method,
+    model_comparison,
+    race_strategy_explorer,
+    stint_and_pace,
+)
 
 
 def render_app() -> None:

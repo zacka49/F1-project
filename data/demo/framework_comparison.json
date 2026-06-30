@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-06-30T08:42:25.606336+00:00",
+  "evaluation_scope": "synthetic_demo_training_smoke",
+  "architectures_differ": true,
+  "models": [
+    {
+      "model_name": "keras-lstm",
+      "framework": "Keras 3 (TensorFlow backend)",
+      "evaluation_scope": "synthetic_demo_training_smoke",
+      "pace_mae": 1.26588049,
+      "pace_rmse": 3.60907376,
+      "pit_brier": 0.22792668,
+      "pit_log_loss": 0.64872622,
+      "mean_predicted_uncertainty": 0.97906268,
+      "artifact_bytes": 103099,
+      "latency_ms": 3.5893,
+      "warning": "Training-set smoke evidence on fictional data; not a generalisation claim."
+    },
+    {
+      "model_name": "pytorch-transformer",
+      "framework": "native PyTorch",
+      "evaluation_scope": "synthetic_demo_training_smoke",
+      "pace_mae": 1.33507185,
+      "pace_rmse": 3.43054023,
+      "pit_brier": 0.37644903,
+      "pit_log_loss": 0.9587685,
+      "mean_predicted_uncertainty": 2.07034349,
+      "artifact_bytes": 16317,
+      "latency_ms": 0.8473,
+      "warning": "Training-set smoke evidence on fictional data; not a generalisation claim."
+    },
+    {
+      "model_name": "tensorflow-tcn",
+      "framework": "native TensorFlow",
+      "evaluation_scope": "synthetic_demo_training_smoke",
+      "pace_mae": 1.26589993,
+      "pace_rmse": 3.58640409,
+      "pit_brier": 0.2435344,
+      "pit_log_loss": 0.68021403,
+      "mean_predicted_uncertainty": 0.97175401,
+      "artifact_bytes": 7665,
+      "latency_ms": 0.457,
+      "warning": "Training-set smoke evidence on fictional data; not a generalisation claim."
+    }
+  ]
+}

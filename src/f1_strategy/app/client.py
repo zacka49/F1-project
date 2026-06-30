@@ -44,6 +44,9 @@ class StrategyApiClient:
     def models(self) -> list[dict[str, Any]]:
         return self._request("GET", "/models")
 
+    def model_evidence(self) -> dict[str, Any]:
+        return self._request("GET", "/models/evidence")
+
     def races(self) -> list[dict[str, Any]]:
         return self._request("GET", "/races")
 
@@ -58,4 +61,3 @@ class StrategyApiClient:
 
     def compare_scenarios(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", "/scenarios/compare", json=payload)
-

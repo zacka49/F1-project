@@ -11,4 +11,3 @@ def test_schema_rejects_duplicate_driver_lap() -> None:
 
     with pytest.raises(LapSchemaError, match="duplicate"):
         validate_lap_frame(duplicate)
-
