@@ -1,0 +1,38 @@
+{
+  "evaluation_scope": "chronological_real_races",
+  "dataset": {
+    "version": "2022-2025-v1",
+    "seasons": "2022-2025",
+    "race_count": 92,
+    "row_count": 99751,
+    "content_sha256": "061b67150ecb567cf8f6a635ba9d7b3d8ddd69657e96594d486b7ec744196ad1"
+  },
+  "model": {
+    "name": "hist-gradient-boosting-baseline",
+    "version": "1.1.0",
+    "training_seasons": "2022-2023"
+  },
+  "split_manifest_hash": "bdfc2259ef3d17f9ae151315d81a5906370b44dd582ccf7baaeece7ded4cfa76",
+  "reports": {
+    "validation_2024": {
+      "race_count": 24,
+      "row_count": 23149,
+      "pace_mae": 1.1394918507785199,
+      "naive_pace_mae": 0.838260356818869,
+      "pit_brier": 0.0771330702541821,
+      "pit_log_loss": 0.26132793043494845,
+      "promoted": false
+    },
+    "test_2025": {
+      "race_count": 24,
+      "row_count": 22633,
+      "pace_mae": 1.1289742739450297,
+      "naive_pace_mae": 0.8166519020898687,
+      "pit_brier": 0.07898066975844399,
+      "pit_log_loss": 0.27229266697493515,
+      "promoted": false
+    }
+  },
+  "promoted": false,
+  "promotion_reason": "Pace MAE did not beat the current-pace persistence baseline."
+}

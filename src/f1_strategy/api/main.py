@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
+from f1_strategy import __version__
 from f1_strategy.api.dependencies import LapRepository
 from f1_strategy.api.schemas import PredictionRequest, ScenarioApiRequest
 from f1_strategy.models.registry import ModelRegistry, ModelUnavailableError
@@ -20,11 +21,11 @@ def create_app(
 ) -> FastAPI:
     repo = repository or LapRepository.demo()
     models = registry or ModelRegistry.with_demo()
-    app = FastAPI(title="F1 Race Strategy Intelligence API", version="0.1.0")
+    app = FastAPI(title="F1 Race Strategy Intelligence API", version=__version__)
 
     @app.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "mode": "demo", "version": "0.1.0"}
+        return {"status": "ok", "mode": "demo", "version": __version__}
 
     @app.get("/models")
     def list_models() -> list[dict[str, object]]:
@@ -40,6 +41,15 @@ def create_app(
                 status_code=503,
                 detail="Framework evidence has not been generated. Run scripts/evaluate_models.py.",
             )
+        return json.loads(report_path.read_text(encoding="utf-8"))
+
+    @app.get("/models/historical-evidence")
+    def historical_model_evidence() -> dict[str, object]:
+        report_path = (
+            Path(__file__).resolve().parents[3] / "data" / "demo" / "historical_baseline.json"
+        )
+        if not report_path.exists():
+            raise HTTPException(status_code=503, detail="Historical evidence is unavailable.")
         return json.loads(report_path.read_text(encoding="utf-8"))
 
     @app.get("/races")
@@ -84,6 +94,12 @@ def create_app(
                     pit_loss_seconds=request.pit_loss_seconds,
                     horizon=request.horizon,
                     cold_tyre_penalty_seconds=request.cold_tyre_penalty_seconds,
+                    traffic_loss_seconds=request.traffic_loss_seconds,
+                    safety_car_probability=request.safety_car_probability,
+                    safety_car_pit_loss_discount_seconds=(
+                        request.safety_car_pit_loss_discount_seconds
+                    ),
+                    risk_aversion=request.risk_aversion,
                 ),
                 predictor=model,
             )
@@ -94,6 +110,13 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return asdict(comparison)
+
+    @app.get("/races/{race_id}/drivers/{driver}/strategy-outcome")
+    def strategy_outcome(race_id: str, driver: str, decision_lap: int) -> dict[str, object]:
+        try:
+            return repo.strategy_outcome(race_id, driver, decision_lap)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return app
 

@@ -106,3 +106,22 @@ def load_fastf1_race(
     circuit = str(session.event.get("EventName", f"Round {round_number}"))
     total_laps = int(pd.to_numeric(session.laps["LapNumber"], errors="coerce").max())
     return session, circuit, total_laps
+
+
+def available_fastf1_races(
+    seasons: list[int], *, cache_dir: str | None = None
+) -> list[tuple[int, int]]:
+    """Return scheduled championship rounds, excluding testing events."""
+
+    try:
+        import fastf1
+    except ImportError as exc:
+        raise RuntimeError("Install the data extra with: pip install -e '.[data]'") from exc
+    if cache_dir:
+        fastf1.Cache.enable_cache(cache_dir)
+    races: list[tuple[int, int]] = []
+    for season in sorted(set(seasons)):
+        schedule = fastf1.get_event_schedule(season, include_testing=False)
+        rounds = pd.to_numeric(schedule["RoundNumber"], errors="coerce").dropna().astype(int)
+        races.extend((season, round_number) for round_number in rounds if round_number > 0)
+    return races

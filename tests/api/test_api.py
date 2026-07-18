@@ -33,6 +33,13 @@ def test_demo_health_models_and_scenario_flow() -> None:
     assert body["scenarios"][0]["rank"] == 1
     assert body["warnings"]
 
+    outcome = client.get(
+        f"/races/{race_id}/drivers/{driver}/strategy-outcome",
+        params={"decision_lap": 20},
+    )
+    assert outcome.status_code == 200
+    assert outcome.json()["is_complete"] is True
+
 
 def test_api_rejects_unknown_model() -> None:
     from f1_strategy.api.main import create_app
@@ -65,3 +72,8 @@ def test_api_exposes_labelled_framework_evidence() -> None:
         "pytorch-transformer",
         "tensorflow-tcn",
     }
+
+    historical = TestClient(create_app()).get("/models/historical-evidence")
+    assert historical.status_code == 200
+    assert historical.json()["evaluation_scope"] == "chronological_real_races"
+    assert historical.json()["promoted"] is False

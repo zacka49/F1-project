@@ -23,6 +23,10 @@ class ScenarioRequest:
     pit_loss_seconds: float
     horizon: int
     cold_tyre_penalty_seconds: float = 0.8
+    traffic_loss_seconds: float = 0.0
+    safety_car_probability: float = 0.0
+    safety_car_pit_loss_discount_seconds: float = 8.0
+    risk_aversion: float = 0.25
 
     def __post_init__(self) -> None:
         if not 1 <= self.horizon <= 10:
@@ -33,6 +37,14 @@ class ScenarioRequest:
             raise ValueError(f"unsupported compound: {self.next_compound}")
         if not self.candidate_pit_laps:
             raise ValueError("candidate_pit_laps cannot be empty")
+        if not 0 <= self.traffic_loss_seconds <= 20:
+            raise ValueError("traffic_loss_seconds must be between 0 and 20")
+        if not 0 <= self.safety_car_probability <= 1:
+            raise ValueError("safety_car_probability must be between 0 and 1")
+        if not 0 <= self.safety_car_pit_loss_discount_seconds <= self.pit_loss_seconds:
+            raise ValueError("safety-car pit discount must fall between 0 and pit loss")
+        if not 0 <= self.risk_aversion <= 3:
+            raise ValueError("risk_aversion must be between 0 and 3")
 
 
 @dataclass(frozen=True)
@@ -52,6 +64,10 @@ class ScenarioResult:
     expected_total_seconds: float
     uncertainty_seconds: float
     pit_loss_seconds: float
+    expected_pit_loss_seconds: float
+    risk_adjusted_total_seconds: float
+    downside_total_seconds: float
+    expected_positions_lost: float
     steps: tuple[ScenarioStep, ...]
 
 

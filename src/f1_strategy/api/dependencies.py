@@ -70,3 +70,25 @@ class LapRepository:
             position=int(row["position"]),
             pace_baseline_seconds=baseline,
         )
+
+    def strategy_outcome(self, race_id: str, driver: str, decision_lap: int) -> dict[str, object]:
+        rows = self.frame.loc[
+            self.frame["race_id"].eq(race_id) & self.frame["driver"].eq(driver)
+        ].sort_values("lap_number")
+        if rows.empty or not rows["lap_number"].eq(decision_lap).any():
+            raise KeyError(f"unknown decision state: {race_id}/{driver}/lap {decision_lap}")
+        future = rows.loc[rows["lap_number"].gt(decision_lap)]
+        pit_rows = future.loc[future["pit_in"]]
+        next_pit_lap = int(pit_rows.iloc[0]["lap_number"]) if not pit_rows.empty else None
+        compound_after_pit = None
+        if next_pit_lap is not None:
+            after = future.loc[future["lap_number"].gt(next_pit_lap)]
+            if not after.empty:
+                compound_after_pit = str(after.iloc[0]["compound"])
+        return {
+            "decision_lap": decision_lap,
+            "actual_next_pit_lap": next_pit_lap,
+            "actual_next_compound": compound_after_pit,
+            "finishing_position": int(rows.iloc[-1]["position"]),
+            "is_complete": int(rows.iloc[-1]["lap_number"]) >= int(rows.iloc[-1]["total_laps"]),
+        }

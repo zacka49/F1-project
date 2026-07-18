@@ -8,9 +8,11 @@ __pycache__/
 .coverage
 htmlcov/
 artifacts/
+logs/
 data/raw/
 data/processed/
 data/fastf1_cache/
+data/openf1_cache/
 *.parquet
 *.keras
 *.pt

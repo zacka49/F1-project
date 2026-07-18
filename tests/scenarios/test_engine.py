@@ -47,3 +47,29 @@ def test_request_rejects_out_of_range_pit_loss() -> None:
             pit_loss_seconds=100.0,
             horizon=3,
         )
+
+
+def test_safety_car_and_traffic_assumptions_are_explicit_in_result() -> None:
+    from f1_strategy.scenarios.engine import compare_scenarios
+    from f1_strategy.scenarios.schemas import RaceState, ScenarioRequest
+
+    result = compare_scenarios(
+        state=RaceState(lap_number=20, compound="MEDIUM", tyre_age=14),
+        request=ScenarioRequest(
+            candidate_pit_laps=(20, 21),
+            next_compound="HARD",
+            pit_loss_seconds=20.0,
+            horizon=3,
+            traffic_loss_seconds=2.0,
+            safety_car_probability=0.5,
+            safety_car_pit_loss_discount_seconds=8.0,
+            risk_aversion=0.5,
+        ),
+        predictor=StubPredictor(),
+    )
+
+    scenario = result.by_pit_lap(20)
+    assert scenario.expected_pit_loss_seconds == pytest.approx(16.0)
+    assert scenario.risk_adjusted_total_seconds >= scenario.expected_total_seconds
+    assert scenario.downside_total_seconds >= scenario.risk_adjusted_total_seconds
+    assert result.assumptions["traffic_loss_seconds"] == 2.0

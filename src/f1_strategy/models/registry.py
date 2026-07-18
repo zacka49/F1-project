@@ -38,6 +38,13 @@ class ModelRegistry:
             registry._entries[name] = ModelEntry(
                 name, framework, "not-trained", False, "Train this model to make it available."
             )
+        registry._entries["hist-gradient-boosting-baseline"] = ModelEntry(
+            "hist-gradient-boosting-baseline",
+            "scikit-learn",
+            "1.1.0",
+            False,
+            "Failed the real-data pace promotion gate; inspect historical evidence.",
+        )
         return registry
 
     def register(self, model: Any, *, framework: str) -> None:

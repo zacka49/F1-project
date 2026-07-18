@@ -58,3 +58,17 @@ def test_api_client_reads_model_evidence() -> None:
     )
 
     assert client.model_evidence() == payload
+
+
+def test_api_client_reads_historical_model_evidence() -> None:
+    import httpx
+
+    from f1_strategy.app.client import StrategyApiClient
+
+    payload = {"evaluation_scope": "chronological_real_races", "promoted": False}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    client = StrategyApiClient(
+        "http://test", http_client=httpx.Client(transport=transport, base_url="http://test")
+    )
+
+    assert client.historical_model_evidence() == payload

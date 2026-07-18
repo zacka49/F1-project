@@ -55,6 +55,22 @@ Fetch one historical race and convert it to canonical Parquet:
 
 This pipeline was verified on the 2024 Bahrain Grand Prix and produced 1,127 driver-lap rows. Raw caches and processed outputs are ignored by Git.
 
+Collect a versioned multi-season research dataset using each season's real event schedule:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\fetch_fastf1_seasons.py --seasons 2022 2023 2024 2025 --version 2022-2025-v1
+.\.venv\Scripts\python.exe scripts\evaluate_historical_baseline.py data\raw\dataset-2022-2025-v1.parquet
+```
+
+Free historical OpenF1 data can be cached as an optional secondary source:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\fetch_openf1.py --session-key 9158
+```
+
+See [the expansion plan](docs/EXPANSION_PLAN.md) for delivered capabilities, promotion gates,
+and the route toward a multi-car strategy simulator.
+
 ## Framework models
 
 Install all optional frameworks:
@@ -132,4 +148,3 @@ Streamlit web application
 - [Detailed implementation plan](docs/superpowers/plans/2026-06-29-f1-race-strategy-intelligence.md)
 
 FastF1 and Formula 1 names, marks, and underlying data belong to their respective owners. This project is for education, research, and portfolio demonstration.
-
