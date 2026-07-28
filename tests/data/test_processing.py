@@ -9,5 +9,5 @@ def test_prepare_demo_writes_canonical_features_and_quality_report(tmp_path: Pat
 
     assert output.feature_path.exists()
     assert output.quality_path.exists()
-    assert output.row_count == 116
+    assert output.row_count == 672
     assert output.target_rows > 0

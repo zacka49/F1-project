@@ -4,7 +4,7 @@
 
 The project supports two sources:
 
-1. `demo`: a deterministic fictional 58-lap race with two drivers and 116 total driver-lap rows. It is committed so the customer application and tests work without network access.
+1. `teaching_demo`: four deterministic fictional 42-lap races with four drivers each (672 total driver-lap rows). It has low-noise tyre degradation and visible pit windows so learners can compare Keras, PyTorch, and TensorFlow workflows without external data or credentials.
 2. `fastf1`: public historical race timing data loaded through the FastF1 Python package. The pipeline has been exercised on Bahrain 2024, producing 1,127 canonical driver-lap rows.
 
 Raw FastF1 responses, derived Parquet tables, and large training artifacts are ignored by Git. The repository stores only compact demo data and provenance metadata.
@@ -47,6 +47,5 @@ Pit in/out laps and clearly invalid laps are excluded from pace-target interpret
 - Public timing data lacks private team telemetry, exact fuel mass, car condition, tyre surface/core temperature, and strategic intent.
 - Gap features are not fully populated in the first FastF1 adapter.
 - Weather is currently represented at a simplified session level in the canonical adapter.
-- The committed demo is useful for software validation, not sporting conclusions.
+- The committed teaching dataset is useful for visualising library workflows, not sporting conclusions.
 - Users must respect FastF1 and underlying data terms when publishing or deploying analyses.
-

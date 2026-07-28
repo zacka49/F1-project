@@ -44,7 +44,15 @@ def _feature_group(group: pd.DataFrame) -> pd.DataFrame:
     history = group["pace_delta_seconds"].shift(1)
     group["pace_rolling_median_3"] = history.rolling(3, min_periods=1).median().fillna(0.0)
     group["pace_rolling_std_3"] = history.rolling(3, min_periods=2).std().fillna(0.0)
-    group["next_lap_pace_delta_seconds"] = group["pace_delta_seconds"].shift(-1)
+    next_clean_lap = (
+        group["valid_lap"].shift(-1).eq(True)
+        & group["pit_in"].shift(-1).eq(False)
+        & group["pit_out"].shift(-1).eq(False)
+        & group["track_status"].shift(-1).eq("GREEN")
+    )
+    group["next_lap_pace_delta_seconds"] = (
+        group["pace_delta_seconds"].shift(-1).where(next_clean_lap)
+    )
     future_pit = pd.concat([group["pit_in"].shift(-offset) for offset in range(1, 4)], axis=1)
     group["pit_within_3_laps"] = future_pit.eq(True).any(axis=1)
     return group

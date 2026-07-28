@@ -11,7 +11,7 @@ def test_chronological_baseline_uses_isolated_races() -> None:
 
     frames = []
     for year in (2023, 2024, 2025):
-        frame = generate_demo_laps(seed=year).copy()
+        frame = generate_demo_laps(seed=year).query("round == 1").copy()
         frame["race_id"] = f"demo-{year}"
         frame["season"] = year
         frames.append(frame)

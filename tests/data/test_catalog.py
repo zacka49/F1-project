@@ -10,7 +10,7 @@ def test_multi_race_collector_caches_and_hashes_dataset(tmp_path) -> None:
 
     def fetch(spec: RaceSpec):
         calls.append(spec)
-        frame = generate_demo_laps().copy()
+        frame = generate_demo_laps().query("round == 1").copy()
         frame["race_id"] = f"{spec.season}-{spec.round_number:02d}-test"
         frame["season"] = spec.season
         frame["round"] = spec.round_number
@@ -24,7 +24,7 @@ def test_multi_race_collector_caches_and_hashes_dataset(tmp_path) -> None:
     assert len(calls) == 2
     assert first_manifest.content_sha256 == second_manifest.content_sha256
     assert first_manifest.race_keys == ("fastf1-2023-01", "fastf1-2023-02")
-    assert len(first) == len(second) == 232
+    assert len(first) == len(second) == 2 * len(generate_demo_laps().query("round == 1"))
     assert (tmp_path / "dataset-v1.manifest.json").exists()
     progress = __import__("json").loads(
         (tmp_path / "dataset-v1.progress.json").read_text(encoding="utf-8")
@@ -45,7 +45,7 @@ def test_multi_race_collector_records_interrupted_progress(tmp_path) -> None:
     def fetch(spec: RaceSpec):
         if spec.round_number == 2:
             raise RuntimeError("provider rate limit")
-        frame = generate_demo_laps().copy()
+        frame = generate_demo_laps().query("round == 1").copy()
         frame["race_id"] = f"{spec.season}-{spec.round_number:02d}-test"
         frame["season"] = spec.season
         frame["round"] = spec.round_number
@@ -55,9 +55,7 @@ def test_multi_race_collector_records_interrupted_progress(tmp_path) -> None:
     with pytest.raises(RuntimeError, match="rate limit"):
         collector.collect([RaceSpec(2023, 1), RaceSpec(2023, 2)], dataset_version="v2")
 
-    progress = json.loads(
-        (tmp_path / "dataset-v2.progress.json").read_text(encoding="utf-8")
-    )
+    progress = json.loads((tmp_path / "dataset-v2.progress.json").read_text(encoding="utf-8"))
     assert progress["status"] == "interrupted"
     assert progress["completed_count"] == 1
     assert progress["failed_key"] == "fastf1-2023-02"

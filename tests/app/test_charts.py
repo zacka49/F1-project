@@ -72,3 +72,56 @@ def test_api_client_reads_historical_model_evidence() -> None:
     )
 
     assert client.historical_model_evidence() == payload
+
+
+def test_evaluation_chart_frame_adds_residual_diagnostics() -> None:
+    from f1_strategy.app.charts import evaluation_chart_frame
+
+    frame = evaluation_chart_frame(
+        [
+            {
+                "model_name": "keras-lstm",
+                "driver": "NOVA",
+                "compound": "HARD",
+                "track_status": "GREEN",
+                "decision_lap": 25,
+                "pace_actual": 0.3,
+                "pace_prediction": 0.5,
+                "pace_uncertainty": 0.2,
+                "pit_actual": 0,
+                "pit_probability": 0.1,
+            }
+        ]
+    )
+
+    assert frame.loc[0, "pace_residual"] == 0.2
+    assert frame.loc[0, "absolute_error"] == 0.2
+
+
+def test_api_client_reads_prediction_level_model_evaluation() -> None:
+    import httpx
+
+    from f1_strategy.app.client import StrategyApiClient
+
+    payload = {"models": [], "predictions": [], "slices": []}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    client = StrategyApiClient(
+        "http://test", http_client=httpx.Client(transport=transport, base_url="http://test")
+    )
+
+    assert client.model_evaluation() == payload
+
+
+def test_api_client_reads_governance_snapshots() -> None:
+    import httpx
+
+    from f1_strategy.app.client import StrategyApiClient
+
+    payload = {"promotion": {"status": "research_only"}}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    client = StrategyApiClient(
+        "http://test", http_client=httpx.Client(transport=transport, base_url="http://test")
+    )
+
+    assert client.governance_status() == payload
+    assert client.governance_model_registry() == payload

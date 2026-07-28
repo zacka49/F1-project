@@ -1,15 +1,15 @@
 # F1 Race Strategy Intelligence
 
-F1 Race Strategy Intelligence is a portfolio-grade machine-learning product for replaying historical Formula 1 strategy decisions. It forecasts short-horizon pace, estimates imminent pit-stop probability, and compares transparent pit-window scenarios through a FastAPI service and four-page Streamlit web application.
+F1 Race Strategy Intelligence is an interactive learning lab for comparing how Keras, native PyTorch, and native TensorFlow express sequence-model ideas in one shared Formula 1 example. The goal is familiarity with the libraries and clear visualisation of modelling choicesÃ¢â‚¬â€not meaningful racing predictions or a framework leaderboard.
 
 The project deliberately separates two ideas:
 
-- the **customer demo** uses a transparent deterministic degradation model, so every scenario can be explained and reproduced;
-- the **research layer** implements and executes Keras, native PyTorch, and native TensorFlow models under the same data and output contracts.
+- the **strategy explorer** uses a transparent deterministic degradation model, so every scenario can be explained and reproduced;
+- the **learning layer** implements Keras, native PyTorch, and native TensorFlow models under the same data and output contracts.
 
-The deep-learning evidence is currently a one-epoch smoke run on fictional training data. It proves the framework pipelines work; it is not a claim of out-of-sample predictive performance.
+The included F1 Teaching Dataset contains four clean fictional races, four drivers, predictable tyre-degradation patterns, and visible pit windows. Its metrics are learning aids, not real-world results. They help you inspect predictions, uncertainty, classification behaviour, and library workflows; they must not be interpreted as a real-world performance claim.
 
-## Customer workflow
+## Learning-lab workflow
 
 The web application lets a user:
 
@@ -17,8 +17,17 @@ The web application lets a user:
 2. inspect position, tyre compound, tyre age, stint pace, weather, and track status;
 3. compare candidate pit laps, a next compound, pit-lane loss, and forecast horizon;
 4. view cumulative-time estimates, uncertainty, assumptions, and limitations;
-5. inspect measured Keras/PyTorch/TensorFlow smoke evidence on a separate model page.
+5. explore the modelling approach, predictions, diagnostics, and implementation trade-offs for each library.
 
+## What to compare
+
+| Library | Demonstrated model | What to learn from it |
+|---|---|---|
+| Keras | LSTM | concise high-level model construction, masking, fitting, callbacks-style workflow, persistence |
+| PyTorch | Transformer | explicit tensors, datasets/data loaders, training loops, attention masks, and state dictionaries |
+| TensorFlow | Temporal convolutional network | lower-level `tf.Module`, `tf.data`, `GradientTape`, checkpoints, and SavedModel export |
+
+The dashboard lets you compare the resulting prediction traces and diagnostics, but the useful result is understanding each workflow and architecture rather than optimising a score.
 ## Quick start
 
 Requires Python 3.12.
@@ -42,7 +51,7 @@ Start the web application in another:
 .\.venv\Scripts\python.exe -m streamlit run src\f1_strategy\app\main.py
 ```
 
-Open `http://localhost:8501`. The packaged fictional race works without a data download.
+Open `http://localhost:8501`. The packaged four-race F1 Teaching Dataset works without a data download.
 
 ## Real FastF1 data
 
@@ -101,7 +110,7 @@ Generate the deliberately labelled comparison report:
 
 ## Validation philosophy
 
-- Complete races—not individual laps—belong to chronological train/validation/test partitions.
+- Complete racesÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Ânot individual lapsÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Âbelong to chronological train/validation/test partitions.
 - Rolling predictors are shifted before calculation.
 - Scaling and vocabularies are fitted on training data only.
 - Pit in-laps, pit out-laps, invalid laps, and non-green states are handled explicitly.
@@ -121,21 +130,21 @@ The suite covers schemas, deterministic demo generation, leakage guards, chronol
 
 ```text
 FastF1 / demo laps
-        ↓
-canonical schema → quality checks → future-safe features → fixed sequences
-        ↓                                      ↓
+        ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“
+canonical schema ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ quality checks ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ future-safe features ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ fixed sequences
+        ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“                                      ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“
 customer scenario engine                 framework research models
-        ↓                                      ↓
-FastAPI ← transparent demo predictor     comparison evidence
-        ↓
+        ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“                                      ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“
+FastAPI ÃƒÂ¢Ã¢â‚¬Â Ã‚Â transparent demo predictor     comparison evidence
+        ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬Å“
 Streamlit web application
 ```
 
-## Important limitations
+## Learning scope and limitations
 
-- It is a historical decision-support project, not a live F1 strategy system.
+- It is a learning and visualisation project, not a live F1 strategy system.
 - It does not model rival reactions, fuel load, car damage, detailed traffic, or future safety cars.
-- The packaged framework metrics use fictional training rows and cannot rank real-world model quality.
+- The packaged framework metrics use fictional training rows and are not intended to rank real-world model quality or declare a winning library.
 - Genuine model selection requires multiple seasons and untouched chronological races.
 - TensorFlow runs on CPU on native modern Windows; GPU support would normally require WSL2 or another supported environment.
 
@@ -148,3 +157,34 @@ Streamlit web application
 - [Detailed implementation plan](docs/superpowers/plans/2026-06-29-f1-race-strategy-intelligence.md)
 
 FastF1 and Formula 1 names, marks, and underlying data belong to their respective owners. This project is for education, research, and portfolio demonstration.
+
+## Model Evaluation Lab
+
+Run the existing framework comparison command to refresh both dashboard datasets:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_models.py --epochs 1
+```
+
+This writes the compact API report at `data/demo/model_evaluation.json` and a portable
+artifact bundle under `artifacts/evaluations/` containing a manifest, summary metrics,
+prediction-level Parquet rows, and evaluation slices. In the Streamlit sidebar, open
+**Model Evaluation Lab** to compare Keras, PyTorch, and TensorFlow, filter decision points,
+and inspect pace residuals, predicted-versus-actual plots, uncertainty, confusion matrices,
+calibration, ROC/precisionÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“recall curves, and individual prediction rows.
+
+The packaged evidence is a fictional held-out teaching race intended to exercise the full
+workflowÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Ânot a real-world model-performance claim.
+
+## Operational foundation
+
+Run the full local release gate and generate an auditable run snapshot:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\evaluate_models.py --epochs 5
+.\.venv\Scripts\python.exe scripts\build_governance_snapshot.py
+```
+
+The Operations & Governance page shows data lineage, experiment scope, research-only registry
+stage, promotion blockers, CI/container status, and outstanding operational controls. See the
+[operations runbook](docs/OPERATIONS.md) for the deployment boundary and release policy.

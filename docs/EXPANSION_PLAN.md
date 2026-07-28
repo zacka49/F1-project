@@ -1,5 +1,7 @@
 # F1 Strategy Intelligence expansion plan
 
+The primary goal is now library familiarisation: use a shared F1 example to visualise and compare modelling workflows in Keras, PyTorch, and TensorFlow. Numerical results are learning aids, not model-selection evidence.
+
 ## Delivered in version 0.2
 
 - Resumable multi-season FastF1 collection using the real event schedule.
@@ -52,3 +54,12 @@ AWS does not expose Formula 1's private S3 race-data store as a public dataset. 
 Open-Meteo weather datasets on AWS can be added later as coarse weather priors or missing-data
 backfills. They must not replace the circuit-level FastF1 weather feed because their spatial
 resolution and observation process differ materially.
+
+## Model evaluation dashboard
+
+The Streamlit Model Evaluation Lab now reads a versioned prediction-level artifact contract.
+Each run stores a manifest, summary metrics, `predictions.parquet`, and slice metrics under
+`artifacts/evaluations/`, while the compact JSON report is served by FastAPI for the packaged
+demo. The dashboard exposes comparable Keras, PyTorch, and TensorFlow diagnostics: pace error
+and uncertainty, predicted-versus-actual plots, residuals, thresholded confusion matrices,
+calibration, ROC/precisionâ€“recall, filters, and raw decision-point records.

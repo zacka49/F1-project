@@ -33,6 +33,6 @@ def test_framework_comparison_row_records_scope_and_metrics() -> None:
         latency_ms=1.5,
     )
 
-    assert row["evaluation_scope"] == "synthetic_demo_training_smoke"
+    assert row["evaluation_scope"] == "synthetic_teaching_training_smoke"
     assert row["pace_mae"] == 0.1
     assert row["artifact_bytes"] == 123

@@ -65,7 +65,7 @@ def test_api_exposes_labelled_framework_evidence() -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert body["evaluation_scope"] == "synthetic_demo_training_smoke"
+    assert body["evaluation_scope"] == "synthetic_teaching_training_smoke"
     assert body["architectures_differ"] is True
     assert {row["model_name"] for row in body["models"]} == {
         "keras-lstm",
@@ -77,3 +77,32 @@ def test_api_exposes_labelled_framework_evidence() -> None:
     assert historical.status_code == 200
     assert historical.json()["evaluation_scope"] == "chronological_real_races"
     assert historical.json()["promoted"] is False
+
+
+def test_api_exposes_prediction_level_model_evaluation() -> None:
+    from f1_strategy.api.main import create_app
+
+    response = TestClient(create_app()).get("/models/evaluation")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["evaluation_scope"] == "synthetic_teaching_race_holdout"
+    assert {row["model_name"] for row in body["models"]} == {
+        "keras-lstm",
+        "pytorch-transformer",
+        "tensorflow-tcn",
+    }
+    assert body["predictions"]
+
+
+def test_api_exposes_governance_snapshots() -> None:
+    from f1_strategy.api.main import create_app
+
+    client = TestClient(create_app())
+    status = client.get("/governance/status")
+    registry = client.get("/governance/model-registry")
+
+    assert status.status_code == 200
+    assert status.json()["promotion"]["status"] == "research_only"
+    assert registry.status_code == 200
+    assert len(registry.json()["models"]) == 3

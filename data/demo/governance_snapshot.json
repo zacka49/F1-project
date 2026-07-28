@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-07-18T19:41:05.916773+00:00",
+  "project_version": "0.2.0",
+  "dataset": {
+    "dataset_id": "race_laps",
+    "source": "teaching_demo",
+    "content_sha256": "9ae6f1c685b8287fef76b370dccaa169069104ad9e0c46d46b900d057ee919d4",
+    "row_count": 672,
+    "race_count": 4,
+    "driver_count": 4,
+    "seasons": [
+      2025
+    ]
+  },
+  "experiment": {
+    "evaluation_scope": "synthetic_teaching_race_holdout",
+    "generated_at": "2026-07-18T19:14:08.259793+00:00",
+    "model_count": 3,
+    "code_revision": "local-uncommitted"
+  },
+  "promotion": {
+    "eligible": false,
+    "status": "research_only",
+    "reasons": [
+      "Evidence is synthetic teaching data, not real chronological race validation."
+    ],
+    "required_gates": [
+      "immutable dataset snapshot",
+      "race-isolated validation and untouched test evidence",
+      "approved model card and reviewer",
+      "deployment monitoring configuration"
+    ]
+  },
+  "operational_readiness": {
+    "ci": "configured",
+    "containerisation": "configured",
+    "dataset_lineage": "available",
+    "experiment_tracking": "local_artifact",
+    "model_registry": "research_only",
+    "production_monitoring": "not_configured"
+  }
+}

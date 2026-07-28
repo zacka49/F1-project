@@ -50,6 +50,15 @@ class StrategyApiClient:
     def historical_model_evidence(self) -> dict[str, Any]:
         return self._request("GET", "/models/historical-evidence")
 
+    def model_evaluation(self) -> dict[str, Any]:
+        return self._request("GET", "/models/evaluation")
+
+    def governance_status(self) -> dict[str, Any]:
+        return self._request("GET", "/governance/status")
+
+    def governance_model_registry(self) -> dict[str, Any]:
+        return self._request("GET", "/governance/model-registry")
+
     def races(self) -> list[dict[str, Any]]:
         return self._request("GET", "/races")
 
@@ -65,9 +74,7 @@ class StrategyApiClient:
     def compare_scenarios(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", "/scenarios/compare", json=payload)
 
-    def strategy_outcome(
-        self, race_id: str, driver: str, decision_lap: int
-    ) -> dict[str, Any]:
+    def strategy_outcome(self, race_id: str, driver: str, decision_lap: int) -> dict[str, Any]:
         return self._request(
             "GET",
             f"/races/{race_id}/drivers/{driver}/strategy-outcome",

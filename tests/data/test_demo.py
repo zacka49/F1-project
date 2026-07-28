@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def test_demo_contains_two_drivers_and_multiple_stints() -> None:
+def test_teaching_demo_contains_multiple_races_drivers_and_stints() -> None:
     from f1_strategy.data.demo import generate_demo_laps
     from f1_strategy.data.schemas import REQUIRED_LAP_COLUMNS, validate_lap_frame
 
@@ -9,10 +9,10 @@ def test_demo_contains_two_drivers_and_multiple_stints() -> None:
     validate_lap_frame(frame)
 
     assert set(REQUIRED_LAP_COLUMNS).issubset(frame.columns)
-    assert frame["driver"].nunique() == 2
+    assert frame["driver"].nunique() == 4
     assert frame.groupby("driver")["stint"].nunique().min() >= 2
-    assert frame["data_source"].eq("demo").all()
-    assert frame["race_id"].nunique() == 1
+    assert frame["data_source"].eq("teaching_demo").all()
+    assert frame["race_id"].nunique() == 4
 
 
 def test_demo_bundle_is_reproducible(tmp_path: Path) -> None:

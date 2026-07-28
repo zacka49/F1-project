@@ -43,6 +43,18 @@ def create_app(
             )
         return json.loads(report_path.read_text(encoding="utf-8"))
 
+    @app.get("/models/evaluation")
+    def model_evaluation() -> dict[str, object]:
+        report_path = (
+            Path(__file__).resolve().parents[3] / "data" / "demo" / "model_evaluation.json"
+        )
+        if not report_path.exists():
+            raise HTTPException(
+                status_code=503,
+                detail="Dashboard evidence has not been generated. Run scripts/evaluate_models.py.",
+            )
+        return json.loads(report_path.read_text(encoding="utf-8"))
+
     @app.get("/models/historical-evidence")
     def historical_model_evidence() -> dict[str, object]:
         report_path = (
@@ -51,6 +63,20 @@ def create_app(
         if not report_path.exists():
             raise HTTPException(status_code=503, detail="Historical evidence is unavailable.")
         return json.loads(report_path.read_text(encoding="utf-8"))
+
+    @app.get("/governance/status")
+    def governance_status() -> dict[str, object]:
+        path = Path(__file__).resolve().parents[3] / "data" / "demo" / "governance_snapshot.json"
+        if not path.exists():
+            raise HTTPException(status_code=503, detail="Governance snapshot is unavailable.")
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @app.get("/governance/model-registry")
+    def governance_model_registry() -> dict[str, object]:
+        path = Path(__file__).resolve().parents[3] / "data" / "demo" / "model_registry.json"
+        if not path.exists():
+            raise HTTPException(status_code=503, detail="Model registry snapshot is unavailable.")
+        return json.loads(path.read_text(encoding="utf-8"))
 
     @app.get("/races")
     def list_races() -> list[dict[str, object]]:

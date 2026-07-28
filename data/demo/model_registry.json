@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-07-18T19:41:05.930588+00:00",
+  "models": [
+    {
+      "model_name": "keras-lstm",
+      "framework": "Keras 3 (TensorFlow backend)",
+      "version": "teaching-1",
+      "stage": "research_only",
+      "promotion_reasons": [
+        "Evidence is synthetic teaching data, not real chronological race validation."
+      ]
+    },
+    {
+      "model_name": "pytorch-transformer",
+      "framework": "native PyTorch",
+      "version": "teaching-1",
+      "stage": "research_only",
+      "promotion_reasons": [
+        "Evidence is synthetic teaching data, not real chronological race validation."
+      ]
+    },
+    {
+      "model_name": "tensorflow-tcn",
+      "framework": "native TensorFlow",
+      "version": "teaching-1",
+      "stage": "research_only",
+      "promotion_reasons": [
+        "Evidence is synthetic teaching data, not real chronological race validation."
+      ]
+    }
+  ]
+}
